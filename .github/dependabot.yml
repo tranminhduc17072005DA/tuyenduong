@@ -1,0 +1,20 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    ignore:
+      # Cac goi @nestjs phai cung mot ban chinh. Ban 12 cua @nestjs/typeorm va @nestjs/platform-express
+      # chi co dang ESM, jest (CommonJS) khong nap duoc. Nang ca bo NestJS len 12 bang tay trong mot PR rieng.
+      - dependency-name: "@nestjs/*"
+        update-types: ["version-update:semver-major"]
+      # typeorm 1.x bo cu phap select/relations dang mang, @nestjs/typeorm 11 chua ho tro. Giu 0.3.x.
+      - dependency-name: "typeorm"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directory: /apps/api
+    schedule: { interval: weekly }
