@@ -52,6 +52,27 @@ describe('Mau thiet ke vinh danh dung chung', () => {
       expect(await audit(t.id)).toEqual(['HONOR_TEMPLATE_CREATE']);
     });
 
+    it('dung toa do chu ky tieu chuan khi box cu thieu chieu cao', async () => {
+      const defaultBox = await as(app, admin).post(url).send(body({
+        name: 'Mẫu chữ ký tọa độ mặc định',
+        config: config({ signature: { enabled: false, box: { x: 0.25, y: 0.89, w: 0.5, h: 0.07 } } }),
+      })).expect(201);
+      expect(defaultBox.body.config.signature.box.h).toBe(0.07);
+      const response = await as(app, admin).post(url).send(body({
+        name: 'Mẫu chữ ký thiếu tọa độ',
+        config: config({ signature: { enabled: false, box: { x: 0.25, y: 0.89, w: 0.5, h: null } } }),
+      })).expect(201);
+      expect(response.body.config.signature.box).toMatchObject({ x: 0.25, y: 0.89, w: 0.5, h: 0.07 });
+    });
+
+    it('tu dong them khung chu ky khi client khong gui box', async () => {
+      const response = await as(app, admin).post(url).send(body({
+        name: 'Mau khong gui khung chu ky',
+        config: config({ signature: { enabled: false } }),
+      })).expect(201);
+      expect(response.body.config.signature.box).toMatchObject({ x: 0.25, y: 0.89, w: 0.5, h: 0.07 });
+    });
+
     it('sua ten, trang thai, cau hinh: 200 va ghi audit; trung ten 409', async () => {
       const t = await create();
       await create({ name: 'Banner 16:9', type: 'BANNER', layout: 'LANDSCAPE_16_9' });

@@ -11,12 +11,13 @@ import { ReasonDto } from '../common/dto/reason.dto';
 import { Err } from '../common/errors';
 import { UploadCapacityInterceptor } from '../common/upload-capacity.interceptor';
 import { CreateHonorPublicationDto } from './dto/honor-publication.dto';
+import { HonorPublicationListQuery } from '../honor-publications/honor-publications.dto';
 import {
   CreateHonorApplicationDto, CreateHonorTitleDto, DecideApplicationDto, FacultyReviewDto,
   HonorApplicationQuery, ReviewCriterionDto, UpdateHighlightDto, UpdateHonorTitleDto, UpsertCriterionEntryDto,
 } from './dto/honors.dto';
 import { ADMIN_EVIDENCE_UPLOAD_LIMITS } from './honors.constants';
-import { HonorPublicationsService } from './honor-publications.service';
+import { HonorPublicationsService } from '../honor-publications/honor-publications.service';
 import { HonorsService, UploadedImageInput } from './honors.service';
 
 @Controller('admin/honors')
@@ -43,6 +44,7 @@ export class HonorsAdminController {
     return this.honors.getApplicationForAdmin(u, id);
   }
 
+  // Phat hanh chung nhan PDF tu ho so da duyet: dung chung pipeline va lich su voi Studio (honor_publications).
   @Roles('SCHOOL_ADMIN')
   @Post('applications/:id/publications')
   async publishCertificate(
@@ -51,10 +53,11 @@ export class HonorsAdminController {
     @Body() dto: CreateHonorPublicationDto,
     @Res() res: Response,
   ) {
-    const file = await this.publications.publish(u, id, dto);
-    res.setHeader('Content-Type', file.mimeType);
-    res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"`);
-    res.setHeader('Content-Length', file.sizeBytes);
+    const created = await this.publications.publishForApplication(u, id, dto.templateId);
+    const file = await this.publications.download(u, created.id);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="certificate-${created.id.slice(0, 8)}.pdf"`);
+    res.setHeader('Content-Length', file.data.length);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'no-store');
     res.send(file.data);
@@ -62,11 +65,20 @@ export class HonorsAdminController {
 
   @Roles('SCHOOL_ADMIN')
   @Get('applications/:id/publications')
-  listPublications(
+  async listPublications(
     @CurrentUser() u: CurrentUserType,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    return this.publications.listForApplication(u, id);
+    const page = await this.publications.list(u, Object.assign(new HonorPublicationListQuery(), { applicationId: id, page: 1, limit: 50 }));
+    return page.items.map((p) => ({
+      id: p.id,
+      templateId: p.templateId,
+      templateName: p.templateName,
+      format: p.outputFormat,
+      studentCount: p.studentCount,
+      sizeBytes: null,
+      createdAt: p.createdAt,
+    }));
   }
 
   @Roles('SCHOOL_ADMIN')
@@ -78,8 +90,10 @@ export class HonorsAdminController {
     @Res() res: Response,
   ) {
     const file = await this.publications.download(u, id);
-    res.setHeader('Content-Type', file.mimeType);
-    res.setHeader('Content-Disposition', `attachment; filename="${file.filename}"`);
+    const ext = file.format.toLowerCase();
+    const type = file.format === 'PDF' ? 'application/pdf' : file.format === 'PNG' ? 'image/png' : 'image/jpeg';
+    res.setHeader('Content-Type', type);
+    res.setHeader('Content-Disposition', `attachment; filename="honor-${id.slice(0, 8)}.${ext}"`);
     res.setHeader('Content-Length', file.data.length);
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.send(file.data);

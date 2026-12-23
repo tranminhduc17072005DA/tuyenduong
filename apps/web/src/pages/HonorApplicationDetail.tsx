@@ -299,8 +299,6 @@ export function HonorApplicationDetail() {
                     disabled={busy}
                   >
                     <option value="PDF">PDF</option>
-                    <option value="PNG">PNG</option>
-                    <option value="JPG">JPG</option>
                   </select>
                 </label>
                 <button
@@ -312,6 +310,9 @@ export function HonorApplicationDetail() {
                   Phát hành &amp; tải chứng nhận
                 </button>
               </div>
+              <p className="sub">
+                Cần ảnh PNG/JPG, khung ảnh, banner hoặc xuất hàng loạt? Dùng <Link to="/tuyen-duong/vinh-danh">Studio vinh danh</Link> (chọn nguồn “Hồ sơ tuyên dương đã duyệt”).
+              </p>
               {certificateTemplates.length === 0 && (
                 <p className="sub">Chưa có mẫu chứng nhận đang hoạt động. Hãy tạo hoặc kích hoạt mẫu trong mục Quản lý mẫu.</p>
               )}

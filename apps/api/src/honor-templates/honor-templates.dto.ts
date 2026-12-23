@@ -14,6 +14,32 @@ import {
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const HEX_MSG = 'Màu phải theo dạng #RRGGBB';
 const unit = { message: 'Tọa độ phải là số từ 0 đến 1' };
+const optionalLine = ({ value }: { value: unknown }) => {
+  const normalized = line({ value });
+  return normalized === '' ? undefined : normalized;
+};
+
+// Signature placement is optional UI configuration. Old clients/templates can
+// contain null or missing coordinates, so provide the standard safe box before
+// nested validation instead of blocking template creation.
+function normalizeSignatureBox(value: unknown): { x: number; y: number; w: number; h: number } {
+  const input = value && typeof value === 'object' ? value as Record<string, unknown> : {};
+  const coord = (key: string, fallback: number, min: number, max: number) => {
+    const raw = input[key];
+    const number = typeof raw === 'number' ? raw : Number.NaN;
+    if (!Number.isFinite(number)) return fallback;
+    const clamped = Math.min(Math.max(number, min), max);
+    return Math.round(clamped * 10_000) / 10_000;
+  };
+  const x = coord('x', 0.25, 0, 0.95);
+  const y = coord('y', 0.89, 0, 0.95);
+  return {
+    x,
+    y,
+    w: coord('w', 0.5, 0.01, Math.max(0.01, 0.96 - x)),
+    h: coord('h', 0.07, 0.01, Math.max(0.01, 0.96 - y)),
+  };
+}
 
 // Truong bat buoc dang object: @ValidateNested mot minh bo qua undefined / null
 function RequiredObject(): PropertyDecorator {
@@ -77,10 +103,13 @@ export class FieldsDto {
 
 export class SignatureDto {
   @IsBoolean() enabled: boolean;
-  @IsOptional() @Transform(line) @IsString() @Length(1, 100) label?: string;
-  @IsOptional() @Transform(line) @IsString() @Length(1, 100) signerName?: string;
-  @IsOptional() @Transform(line) @IsString() @Length(1, 100) signerTitle?: string;
-  @Maybe() @IsObject() @ValidateNested() @Type(() => BoxDto) box?: BoxDto;
+  @IsOptional() @Transform(optionalLine) @IsString() @Length(1, 100) label?: string;
+  @IsOptional() @Transform(optionalLine) @IsString() @Length(1, 100) signerName?: string;
+  @IsOptional() @Transform(optionalLine) @IsString() @Length(1, 100) signerTitle?: string;
+  @Maybe()
+  @Transform(({ value }) => Object.assign(new BoxDto(), normalizeSignatureBox(value)))
+  @IsObject() @ValidateNested() @Type(() => BoxDto)
+  box?: BoxDto;
 }
 
 export class TemplateConfigDto {

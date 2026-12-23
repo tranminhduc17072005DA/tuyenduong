@@ -1,10 +1,10 @@
 import { IsIn, IsUUID } from 'class-validator';
-import { HonorPublicationFormat } from '../entities/honor-publication.entity';
 
+// Phat hanh chung nhan tu ho so da duyet. PNG/JPG duoc ve bang Canvas Studio nen o day chi cho phep PDF.
 export class CreateHonorPublicationDto {
   @IsUUID()
   templateId: string;
 
-  @IsIn(['PNG', 'JPG', 'PDF'])
-  format: HonorPublicationFormat;
+  @IsIn(['PDF'])
+  format: 'PDF';
 }

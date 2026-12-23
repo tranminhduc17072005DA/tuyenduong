@@ -35,6 +35,13 @@ export function assertConfigGeometry(config: HonorTemplateConfig): void {
 
 const summary = (t: HonorTemplate) => ({ name: t.name, type: t.type, layout: t.layout, status: t.status, backgroundFileId: t.backgroundFileId });
 
+function withSignatureDefaults(input: HonorTemplateConfig): HonorTemplateConfig {
+  const config = structuredClone(input);
+  config.signature ??= { enabled: false };
+  config.signature.box ??= { x: 0.25, y: 0.89, w: 0.5, h: 0.07 };
+  return config;
+}
+
 @Injectable()
 export class HonorTemplatesService {
   constructor(
@@ -78,7 +85,7 @@ export class HonorTemplatesService {
 
   async create(actor: CurrentUser, dto: CreateHonorTemplateDto): Promise<HonorTemplateView> {
     this.assertAdmin(actor);
-    const config = dto.config as unknown as HonorTemplateConfig;
+    const config = withSignatureDefaults(dto.config as unknown as HonorTemplateConfig);
     assertConfigGeometry(config);
     await this.assertNameFree(dto.name);
     const t = await this.ds.getRepository(HonorTemplate).save({
@@ -91,7 +98,8 @@ export class HonorTemplatesService {
 
   async update(actor: CurrentUser, id: string, dto: UpdateHonorTemplateDto): Promise<HonorTemplateView> {
     this.assertAdmin(actor);
-    if (dto.config) assertConfigGeometry(dto.config as unknown as HonorTemplateConfig);
+    const nextConfig = dto.config ? withSignatureDefaults(dto.config as unknown as HonorTemplateConfig) : undefined;
+    if (nextConfig) assertConfigGeometry(nextConfig);
     const out = await this.ds.transaction(async (m) => {
       const t = await this.load(m, actor, id, true);
       const before = summary(t);
@@ -102,7 +110,7 @@ export class HonorTemplatesService {
       if (dto.type !== undefined) t.type = dto.type;
       if (dto.layout !== undefined) t.layout = dto.layout;
       if (dto.status !== undefined) t.status = dto.status;
-      if (dto.config !== undefined) t.config = dto.config as unknown as HonorTemplateConfig;
+      if (nextConfig) t.config = nextConfig;
       t.updatedBy = actor.id;
       await m.save(t);
       return { t, before, view: await this.view(m, t) };

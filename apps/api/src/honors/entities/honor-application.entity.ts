@@ -1,7 +1,7 @@
 // Ho so dang ky danh hieu, ket qua tung tieu chi, anh minh chung va nhat ky xet duyet (CN 2.2, 2.3, 3, 5)
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, UpdateDateColumn } from 'typeorm';
 import { Unit } from '../../units/entities/unit.entity';
-import { HonorFile } from './honor-file.entity';
+import { HonorFile } from '../../honor-templates/honor-file.entity';
 import { HonorProfile } from './honor-profile.entity';
 import { HonorCriterion, HonorTitle } from './honor-title.entity';
 

@@ -507,7 +507,7 @@ export class HonorsService {
                 evidences: evList.map((ev) => ({
                   id: ev.id,
                   fileId: ev.fileId,
-                  originalName: ev.caption || ev.file?.logicalPath.split('/').pop() || 'minh-chung',
+                  originalName: ev.caption || ev.file?.logicalPath?.split('/').pop() || 'minh-chung',
                   mimeType: ev.file?.mimeType ?? 'image/jpeg',
                   sizeBytes: Number(ev.file?.sizeBytes ?? 0),
                   logicalPath: ev.file?.logicalPath ?? '',
@@ -819,7 +819,7 @@ export class HonorsService {
         actorId: opts.actor?.id ?? null,
         fromStatus: ctx.entry.reviewStatus,
         toStatus: ctx.entry.reviewStatus,
-        comment: `Xóa ảnh minh chứng: ${ctx.evidence.caption || ctx.file.logicalPath.split('/').pop() || 'minh-chung'}`,
+        comment: `Xóa ảnh minh chứng: ${ctx.evidence.caption || ctx.file.logicalPath?.split('/').pop() || 'minh-chung'}`,
         createdAt: now,
       });
       const refsLeft = await m.count(HonorEvidence, { where: { fileId: ctx.evidence.fileId } });

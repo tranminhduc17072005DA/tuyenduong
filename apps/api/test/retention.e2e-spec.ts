@@ -155,14 +155,14 @@ describe('Luu tru du lieu vi tri', () => {
       // Tao them 1 anh chan dung sinh vien qua 25 thang de dam bao khong bi xoa nham
       const portraitFileId = randomUUID();
       await ds.query(
-        `INSERT INTO honor_submission_files (id, logical_path, mime_type, size_bytes, sha256, data, created_at)
+        `INSERT INTO honor_files (id, logical_path, mime_type, size_bytes, sha256, data, created_at)
          VALUES (?, '24211TM2001/portrait.png', 'image/png', ?, REPEAT('a', 64), ?, DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 25 MONTH))`,
         [portraitFileId, VALID_PNG.length, VALID_PNG],
       );
       await ds.query('UPDATE honor_profiles SET portrait_file_id = ? WHERE mssv = ?', [portraitFileId, '24211TM2001']);
 
-      await ds.query('UPDATE honor_submission_files SET created_at = DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 25 MONTH) WHERE id = ?', [oldEvRow.file_id]);
-      await ds.query('UPDATE honor_submission_files SET created_at = DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 23 MONTH) WHERE id = ?', [freshEvRow.file_id]);
+      await ds.query('UPDATE honor_files SET created_at = DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 25 MONTH) WHERE id = ?', [oldEvRow.file_id]);
+      await ds.query('UPDATE honor_files SET created_at = DATE_SUB(UTC_TIMESTAMP(6), INTERVAL 23 MONTH) WHERE id = ?', [freshEvRow.file_id]);
 
       return { appId, oldEvId: oldEv.id as string, oldFileId: oldEvRow.file_id as string, freshEvId: freshEv.id as string, freshFileId: freshEvRow.file_id as string, portraitFileId };
     }
@@ -174,14 +174,14 @@ describe('Luu tru du lieu vi tri', () => {
       // Chay lai khong con gi de xoa
       expect(await svc.purgeExpiredHonorEvidences()).toBe(0);
 
-      // Anh qua 2 nam da bi xoa khoi honor_evidences va honor_submission_files
+      // Anh qua 2 nam da bi xoa khoi honor_evidences va honor_files
       expect(await ds.query('SELECT id FROM honor_evidences WHERE id = ?', [s.oldEvId])).toHaveLength(0);
-      expect(await ds.query('SELECT id FROM honor_submission_files WHERE id = ?', [s.oldFileId])).toHaveLength(0);
+      expect(await ds.query('SELECT id FROM honor_files WHERE id = ?', [s.oldFileId])).toHaveLength(0);
 
       // Anh 23 thang, anh chan dung 25 thang va ho so tuyen duong van con nguyen
       expect(await ds.query('SELECT id FROM honor_evidences WHERE id = ?', [s.freshEvId])).toHaveLength(1);
-      expect(await ds.query('SELECT id FROM honor_submission_files WHERE id = ?', [s.freshFileId])).toHaveLength(1);
-      expect(await ds.query('SELECT id FROM honor_submission_files WHERE id = ?', [s.portraitFileId])).toHaveLength(1);
+      expect(await ds.query('SELECT id FROM honor_files WHERE id = ?', [s.freshFileId])).toHaveLength(1);
+      expect(await ds.query('SELECT id FROM honor_files WHERE id = ?', [s.portraitFileId])).toHaveLength(1);
       expect(await ds.query('SELECT id FROM honor_applications WHERE id = ?', [s.appId])).toHaveLength(1);
 
       // Chi tiet ho so van mo binh thuong va co log he thong tu dong xoa

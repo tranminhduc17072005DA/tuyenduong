@@ -30,6 +30,6 @@ describe('Honors migration safety', () => {
     await new AddHonors1794900000000().down(runner);
 
     expect(statements.some((sql) => sql.startsWith('DELETE FROM `system_settings`'))).toBe(false);
-    expect(statements).toContain('DROP TABLE `honor_submission_files`');
+    expect(statements).toContain('DROP TABLE `honor_profiles`');
   });
 });

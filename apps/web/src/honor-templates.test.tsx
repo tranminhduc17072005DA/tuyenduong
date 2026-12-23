@@ -14,7 +14,10 @@ vi.mock('./api', async (orig) => ({
     calls.push({ method, path, body });
     return onApi?.(method, path, body) ?? Promise.resolve(undefined);
   },
-  apiForm: vi.fn(),
+  apiForm: (method: string, path: string, body?: unknown) => {
+    calls.push({ method, path, body });
+    return Promise.resolve(template);
+  },
   fetchBlobUrl: vi.fn(),
 }));
 
@@ -89,5 +92,52 @@ describe('HonorTemplates', () => {
     expect(screen.queryByRole('button', { name: 'Tạo mẫu' })).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Xem' })).toBeInTheDocument();
     expect(calls.some((call) => call.path.includes('status=DRAFT'))).toBe(false);
+  });
+
+  it('chi tai anh nen len khi bam Luu mau', async () => {
+    const user = userEvent.setup();
+    URL.createObjectURL = vi.fn(() => 'blob:bg');
+    URL.revokeObjectURL = vi.fn();
+    const { container } = renderPage();
+
+    await screen.findByText(template.name);
+    await user.click(screen.getByRole('button', { name: 'Sửa' }));
+    const input = container.querySelector('input[type="file"][accept="image/png,image/jpeg"]') as HTMLInputElement;
+    await user.upload(input, new File([new Uint8Array(10)], 'nen.png', { type: 'image/png' }));
+
+    expect(screen.getByText(/nen\.png \(chưa lưu\)/)).toBeInTheDocument();
+    expect(calls.some((call) => call.path.endsWith('/background'))).toBe(false);
+
+    await user.click(screen.getByRole('button', { name: 'Lưu mẫu' }));
+    await waitFor(() => expect(calls.some((call) => call.method === 'POST' && call.path === `/admin/honor-templates/${template.id}/background`)).toBe(true));
+  });
+
+  it('hoi truoc khi roi trang co thay doi chua luu', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByText(template.name);
+    await user.click(screen.getByRole('button', { name: 'Sửa' }));
+    await user.type(screen.getByLabelText('Tên mẫu'), ' sửa');
+    await user.click(screen.getByRole('button', { name: '← Danh sách' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Bạn có thay đổi chưa lưu' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Ở lại chỉnh sửa' }));
+    expect(screen.getByLabelText('Tên mẫu')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '← Danh sách' }));
+    await user.click(screen.getByRole('button', { name: 'Không lưu' }));
+    await screen.findByText(template.name);
+    expect(calls.some((call) => call.method === 'PATCH')).toBe(false);
+  });
+
+  it('khong hoi khi chua thay doi gi', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await screen.findByText(template.name);
+    await user.click(screen.getByRole('button', { name: 'Sửa' }));
+    await user.click(screen.getByRole('button', { name: '← Danh sách' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await screen.findByText(template.name);
   });
 });

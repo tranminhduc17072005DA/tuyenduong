@@ -2,7 +2,7 @@
 module.exports = {
   rootDir: '.',
   testEnvironment: 'node',
-  testRegex: 'test/.*\\.e2e-spec\\.ts$',
+  testRegex: 'test/.*\\.(?:e2e-)?spec\\.ts$',
   transform: { '^.+\\.ts$': ['ts-jest', { tsconfig: 'tsconfig.json', diagnostics: false, compiler: 'typescript6' }] },
   setupFiles: ['<rootDir>/test/setup-env.ts'],
   testTimeout: 60000,

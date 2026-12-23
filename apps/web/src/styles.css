@@ -366,3 +366,68 @@ td .mono, td.mono { white-space: nowrap; }
 .code-reveal { background: var(--ok-bg); color: var(--ok-fg); border: 1px solid #b5dec9; border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
 .code-reveal .code-val { display: inline-block; font: 700 22px 'JetBrains Mono', monospace; letter-spacing: 0.14em; background: #fff; color: var(--navy); padding: 4px 12px; border-radius: 8px; border: 1px solid #d6deea; margin: 6px 10px 6px 0; }
 
+
+/* Studio vinh danh + editor mau (CN 4) */
+.side a { display: block; color: var(--nav-text); font-size: 16px; font-weight: 500; padding: 9px 12px; border-radius: 10px; }
+.side a:hover { text-decoration: none; background: rgba(255, 255, 255, 0.08); }
+.side a.active { background: var(--nav-active); }
+.pub-card .field input:not([type='checkbox']), .pub-card .field select { font-size: 16px; padding: 12px; } /* >= 16px: iPhone khong tu phong to */
+.honor-page > .row { margin-bottom: 16px; }
+.honor-page .tabs { margin: 0; }
+.honor-page .tabs button.active { color: var(--primary); border-bottom: 3px solid var(--primary); }
+.honor-grid { align-items: start; }
+.honor-template { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; border-top: 1px solid var(--border); padding: 14px 0; }
+.honor-template > div:first-child { flex: 1; min-width: 180px; }
+.honor-template .muted { color: var(--muted); font-size: 13px; }
+.honor-preview { display: block; width: 100%; height: min(75vh, 850px); border: 1px solid var(--border); margin-top: 18px; }
+.honor-preview-image { display: block; max-width: 100%; max-height: 75vh; margin: 18px auto 0; }
+.honor-fields { margin: 14px 0 18px; }
+.honor-colors { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 12px 0; }
+.honor-colors summary { cursor: pointer; font-weight: 600; }
+.honor-live-preview { position: sticky; top: 12px; }
+.honor-canvas { position: relative; width: min(100%, 460px); margin: 0 auto; overflow: hidden; border: 1px solid #cbd4e1; border-radius: 4px; background: #fff; box-shadow: 0 4px 18px rgba(11,58,134,.12); }
+.honor-canvas > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.honor-canvas-text, .honor-canvas-photo { position: absolute; display: flex; align-items: center; justify-content: center; overflow: hidden; padding: 1px; line-height: 1.15; }
+.honor-canvas-text { outline: 1px dashed rgba(31,102,209,.35); }
+.honor-canvas-photo { border: 1px dashed #8a94a8; color: #5b6678; font-size: 11px; }
+.honor-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 14px; }
+.honor-heading .tabs { margin: 0; }
+.honor-studio-grid { display: grid; grid-template-columns: minmax(380px,1fr) minmax(360px,1fr); align-items: start; gap: 16px; }
+.honor-preview-card { position: relative; min-width: 0; align-self: start; }
+.honor-canvas-wrap { display: flex; justify-content: center; max-height: 72vh; overflow: auto; background: #e8edf4; padding: 10px; border-radius: 10px; }
+.honor-canvas-wrap canvas { display: block; width: 100%; height: auto; object-fit: contain; background: white; box-shadow: 0 4px 16px rgba(0,0,0,.16); }
+.honor-position-list { margin: 16px 0; }
+.honor-position-settings { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin: 12px 0; }
+.honor-position-settings > summary { cursor: pointer; font-weight: 600; }
+.honor-background-editor { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.honor-background-editor .sub { margin: 0; }
+.honor-position-list h3 { margin: 0 0 8px; }
+.honor-position { display: grid; grid-template-columns: repeat(5,minmax(52px,1fr)); gap: 8px; border: 0; border-top: 1px solid var(--border); padding: 8px 0 4px; margin: 0; }
+.honor-position legend { font-weight: 600; padding: 6px 6px 0 0; }
+.honor-position label { color: var(--muted); font-size: 12px; }
+.honor-position input { width: 100%; min-width: 0; padding: 5px; border: 1px solid var(--border); border-radius: 6px; }
+.checkbox-row { display: flex; align-items: center; gap: 8px; margin: 12px 0; }
+.honor-template-list { display: grid; }
+.honor-template-row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; border-top: 1px solid var(--border); padding: 12px 0; }
+.honor-template-row > div:first-child { flex: 1; min-width: 180px; }
+.honor-template-row small, .honor-student-option small { display: block; color: var(--muted); }
+.honor-file-button, .honor-upload-photo { display: inline-flex; align-items: center; }
+.honor-studio-controls { display: grid; grid-template-columns: 2fr 1fr 2fr 1fr; gap: 12px; }
+.honor-search { width: 100%; margin-bottom: 10px; }
+.honor-student-results { max-height: 280px; overflow: auto; border: 1px solid var(--border); border-radius: 10px; }
+.honor-student-option { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid var(--divider); cursor: pointer; }
+.honor-student-option:last-child { border-bottom: 0; }
+.honor-selected-list { margin-top: 18px; }
+.honor-student-edit { border-top: 1px solid var(--border); padding: 9px 0; }
+.honor-student-edit summary { cursor: pointer; font-weight: 600; margin-bottom: 8px; }
+.honor-export-actions { margin: 14px 0 0; }
+.honor-pdf-frame { display: block; position: relative; z-index: 0; width: 100%; height: min(80vh,950px); border: 1px solid var(--border); }
+.honor-signature-editor { border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 10px 0 16px; }
+@media(max-width:900px){.honor-studio-grid{grid-template-columns:1fr}.honor-preview-card{position:static}.honor-studio-controls{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.honor-position{grid-template-columns:repeat(3,minmax(64px,1fr))}.honor-position legend{grid-column:1/-1}.honor-studio-controls{grid-template-columns:1fr}.honor-canvas-wrap{max-height:60vh}}
+.honor-field-row { display: grid; grid-template-columns: minmax(105px,1.3fr) repeat(5,minmax(58px,1fr)); gap: 8px; align-items: center; border-top: 1px solid var(--border); padding: 8px 0; font-size: 13px; }
+.honor-field-row label { display: grid; gap: 2px; color: var(--muted); }
+.honor-field-row input { width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: 6px; padding: 5px; font: inherit; }
+.honor-field-row input[type='color'] { height: 32px; padding: 2px; }
+@media (max-width: 900px) { .honor-grid { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .honor-field-row { grid-template-columns: repeat(3,minmax(65px,1fr)); } .honor-field-row > span { grid-column: 1/-1; font-weight: 600; } }

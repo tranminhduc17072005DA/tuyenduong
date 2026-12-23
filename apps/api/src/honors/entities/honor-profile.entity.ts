@@ -1,7 +1,7 @@
 // Ho so dien tu sinh vien phuc vu xet tuyen duong danh hieu (CN 1)
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryColumn, UpdateDateColumn } from 'typeorm';
 import { Unit } from '../../units/entities/unit.entity';
-import { HonorFile } from './honor-file.entity';
+import { HonorFile } from '../../honor-templates/honor-file.entity';
 
 @Index('UQ_honor_profiles_mssv', ['mssv'], { unique: true })
 @Index('IDX_honor_profiles_faculty', ['facultyUnitId'])

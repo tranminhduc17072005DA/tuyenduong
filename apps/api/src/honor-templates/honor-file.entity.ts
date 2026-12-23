@@ -7,10 +7,14 @@ export class HonorFile {
   @PrimaryColumn({ type: 'char', length: 36 })
   id: string;
 
-  @Column({ name: 'original_name', type: 'varchar', length: 255 })
+  @Column({ name: 'original_name', type: 'varchar', length: 255, default: '' })
   originalName: string;
 
-  @Column({ name: 'mime_type', type: 'varchar', length: 30 })
+  /** Optional legacy path field from the shared honor application foundation. */
+  @Column({ name: 'logical_path', type: 'varchar', length: 300, nullable: true })
+  logicalPath: string | null;
+
+  @Column({ name: 'mime_type', type: 'varchar', length: 40 })
   mimeType: string;
 
   @Column({ name: 'size_bytes', type: 'int', unsigned: true })
@@ -23,8 +27,8 @@ export class HonorFile {
   @Column({ type: 'mediumblob', select: false })
   data: Buffer;
 
-  @Column({ name: 'uploaded_by', type: 'varchar', length: 36 })
-  uploadedBy: string;
+  @Column({ name: 'uploaded_by', type: 'varchar', length: 36, nullable: true })
+  uploadedBy: string | null;
 
   @CreateDateColumn({ name: 'created_at', type: 'datetime', precision: 6 })
   createdAt: Date;

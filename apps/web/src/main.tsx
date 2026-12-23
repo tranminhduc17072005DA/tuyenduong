@@ -34,6 +34,7 @@ const EventForm = lazy(() => import('./pages/EventForm').then((m) => ({ default:
 const Events = lazy(() => import('./pages/Events').then((m) => ({ default: m.Events })));
 const HonorApplicationDetail = lazy(() => import('./pages/HonorApplicationDetail').then((m) => ({ default: m.HonorApplicationDetail })));
 const HonorApplications = lazy(() => import('./pages/HonorApplications').then((m) => ({ default: m.HonorApplications })));
+const HonorStudio = lazy(() => import('./pages/HonorStudio').then((m) => ({ default: m.HonorStudio })));
 const HonorTemplates = lazy(() => import('./pages/HonorTemplates').then((m) => ({ default: m.HonorTemplates })));
 const Login = lazy(() => import('./pages/Login').then((m) => ({ default: m.Login })));
 const Reports = lazy(() => import('./pages/Reports').then((m) => ({ default: m.Reports })));
@@ -72,12 +73,14 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/hoat-dong/:id/sua" element={<ActivityForm />} />
             <Route path="/tuyen-duong" element={<HonorApplications />} />
             <Route path="/tuyen-duong/ho-so/:id" element={<HonorApplicationDetail />} />
-            <Route path="/mau-vinh-danh" element={<HonorTemplates />} />
+            <Route path="/mau-vinh-danh" element={<Navigate to="/tuyen-duong/mau-vinh-danh" replace />} />
             <Route path="/thong-bao" element={<Notifications />} />
             <Route path="/khieu-nai" element={<Appeals />} />
             <Route path="/sinh-vien" element={<Students />} />
             <Route path="/bao-cao" element={<Reports />} />
             <Route element={<RequireAdmin />}>
+              <Route path="/tuyen-duong/mau-vinh-danh" element={<HonorTemplates />} />
+              <Route path="/tuyen-duong/vinh-danh" element={<HonorStudio />} />
               <Route path="/tai-khoan" element={<Users />} />
               <Route path="/don-vi" element={<Units />} />
               <Route path="/cau-hinh" element={<Settings />} />

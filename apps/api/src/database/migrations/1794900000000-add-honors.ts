@@ -5,17 +5,13 @@ export class AddHonors1794900000000 implements MigrationInterface {
 
   public async up(q: QueryRunner): Promise<void> {
     await q.query(
-      'CREATE TABLE `honor_submission_files` (`id` char(36) NOT NULL, `logical_path` varchar(300) NOT NULL, `mime_type` varchar(40) NOT NULL, `size_bytes` int NOT NULL, `sha256` char(64) NOT NULL, `data` mediumblob NOT NULL, `uploaded_by` varchar(36) NULL, `created_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), INDEX `IDX_honor_submission_files_sha256` (`sha256`), PRIMARY KEY (`id`)) ENGINE=InnoDB',
-    );
-
-    await q.query(
       'CREATE TABLE `honor_profiles` (`id` char(36) NOT NULL, `mssv` varchar(20) NOT NULL, `full_name` varchar(120) NOT NULL, `class_name` varchar(50) NOT NULL, `faculty_unit_id` varchar(36) NOT NULL, `portrait_file_id` char(36) NULL, `created_by` varchar(36) NULL, `created_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), `updated_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6), UNIQUE INDEX `UQ_honor_profiles_mssv` (`mssv`), INDEX `IDX_honor_profiles_faculty` (`faculty_unit_id`), INDEX `IDX_honor_profiles_class` (`class_name`), PRIMARY KEY (`id`)) ENGINE=InnoDB',
     );
     await q.query(
       'ALTER TABLE `honor_profiles` ADD CONSTRAINT `FK_honor_profiles_faculty` FOREIGN KEY (`faculty_unit_id`) REFERENCES `units`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION',
     );
     await q.query(
-      'ALTER TABLE `honor_profiles` ADD CONSTRAINT `FK_honor_profiles_portrait` FOREIGN KEY (`portrait_file_id`) REFERENCES `honor_submission_files`(`id`) ON DELETE SET NULL ON UPDATE NO ACTION',
+      'ALTER TABLE `honor_profiles` ADD CONSTRAINT `FK_honor_profiles_portrait` FOREIGN KEY (`portrait_file_id`) REFERENCES `honor_files`(`id`) ON DELETE SET NULL ON UPDATE NO ACTION',
     );
 
     await q.query(
@@ -68,7 +64,7 @@ export class AddHonors1794900000000 implements MigrationInterface {
       'ALTER TABLE `honor_evidences` ADD CONSTRAINT `FK_honor_evidences_entry` FOREIGN KEY (`entry_id`) REFERENCES `honor_criterion_entries`(`id`) ON DELETE CASCADE ON UPDATE NO ACTION',
     );
     await q.query(
-      'ALTER TABLE `honor_evidences` ADD CONSTRAINT `FK_honor_evidences_file` FOREIGN KEY (`file_id`) REFERENCES `honor_submission_files`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION',
+      'ALTER TABLE `honor_evidences` ADD CONSTRAINT `FK_honor_evidences_file` FOREIGN KEY (`file_id`) REFERENCES `honor_files`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION',
     );
 
     await q.query(
@@ -79,29 +75,12 @@ export class AddHonors1794900000000 implements MigrationInterface {
     );
 
     await q.query(
-      'CREATE TABLE `honor_publications` (`id` char(36) NOT NULL, `template_id` char(36) NOT NULL, `title_id` char(36) NOT NULL, `application_id` char(36) NULL, `format` varchar(10) NOT NULL, `batch_count` int NOT NULL DEFAULT 1, `overrides_json` json NULL, `created_by` varchar(36) NULL, `created_at` datetime(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), INDEX `IDX_honor_pubs_title_time` (`title_id`, `created_at`), INDEX `IDX_honor_pubs_app` (`application_id`), PRIMARY KEY (`id`)) ENGINE=InnoDB',
-    );
-    await q.query(
-      'ALTER TABLE `honor_publications` ADD CONSTRAINT `FK_honor_pubs_template` FOREIGN KEY (`template_id`) REFERENCES `honor_templates`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION',
-    );
-    await q.query(
-      'ALTER TABLE `honor_publications` ADD CONSTRAINT `FK_honor_pubs_title` FOREIGN KEY (`title_id`) REFERENCES `honor_titles`(`id`) ON DELETE RESTRICT ON UPDATE NO ACTION',
-    );
-    await q.query(
-      'ALTER TABLE `honor_publications` ADD CONSTRAINT `FK_honor_pubs_app` FOREIGN KEY (`application_id`) REFERENCES `honor_applications`(`id`) ON DELETE SET NULL ON UPDATE NO ACTION',
-    );
-    await q.query(
-      "ALTER TABLE `honor_publications` ADD CONSTRAINT `CHK_honor_pubs_format` CHECK (`format` IN ('PNG', 'JPG', 'PDF'))",
-    );
-
-    await q.query(
       'INSERT INTO `system_settings` (`key`, `value_json`) VALUES (?, ?) ON DUPLICATE KEY UPDATE `value_json` = `system_settings`.`value_json`',
       ['honor_evidence_retention_months', JSON.stringify(24)],
     );
   }
 
   public async down(q: QueryRunner): Promise<void> {
-    await q.query('DROP TABLE `honor_publications`');
     await q.query('DROP TABLE `honor_review_logs`');
     await q.query('DROP TABLE `honor_evidences`');
     await q.query('DROP TABLE `honor_criterion_entries`');
@@ -109,6 +88,5 @@ export class AddHonors1794900000000 implements MigrationInterface {
     await q.query('DROP TABLE `honor_criteria`');
     await q.query('DROP TABLE `honor_titles`');
     await q.query('DROP TABLE `honor_profiles`');
-    await q.query('DROP TABLE `honor_submission_files`');
   }
 }

@@ -76,11 +76,8 @@ export interface HonorPublicationHistory {
   templateId: string;
   templateName: string;
   format: 'PNG' | 'JPG' | 'PDF';
-  batchCount: number;
+  studentCount: number;
   sizeBytes: number | null;
-  mimeType: string | null;
-  sha256: string | null;
-  createdBy: string | null;
   createdAt: string;
 }
 
@@ -184,8 +181,12 @@ async function send(path: string, init: RequestInit, retry = true): Promise<Resp
   return res;
 }
 
+function toBody(body: unknown): BodyInit | undefined {
+  return body instanceof FormData ? body : body === undefined ? undefined : JSON.stringify(body);
+}
+
 export async function api<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const res = await send(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+  const res = await send(path, { method, body: toBody(body) });
   if (!res.ok) throw await toError(res);
   return res.status === 204 ? (undefined as T) : res.json();
 }
@@ -197,12 +198,19 @@ export async function apiForm<T>(method: 'POST' | 'PUT', path: string, form: For
 }
 
 export async function apiBlob(method: string, path: string, body?: unknown): Promise<Blob> {
-  const res = await send(path, {
-    method,
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  const res = await send(path, { method, body: toBody(body) });
   if (!res.ok) throw await toError(res);
   return res.blob();
+}
+
+export async function uploadFile<T>(path: string, file: File): Promise<T> {
+  const body = new FormData();
+  body.append('file', file);
+  return apiForm<T>('POST', path, body);
+}
+
+export async function apiBlobUrl(method: string, path: string, body?: unknown): Promise<string> {
+  return URL.createObjectURL(await apiBlob(method, path, body));
 }
 
 // anh QR / minh chung can header Authorization nen tai ve dang blob roi tao object URL

@@ -118,7 +118,7 @@ export class RetentionService implements OnModuleInit, OnModuleDestroy {
                 f.logical_path AS logicalPath,
                 en.application_id AS applicationId, en.criterion_id AS criterionId, en.review_status AS reviewStatus
          FROM honor_evidences e
-         JOIN honor_submission_files f ON f.id = e.file_id
+         JOIN honor_files f ON f.id = e.file_id
          JOIN honor_criterion_entries en ON en.id = e.entry_id
          WHERE f.created_at < ?
          ORDER BY f.created_at ASC, e.id ASC
@@ -139,10 +139,11 @@ export class RetentionService implements OnModuleInit, OnModuleDestroy {
         deletedCount = Number(delEv.affectedRows ?? 0);
 
         await m.query(
-          `DELETE FROM honor_submission_files
+          `DELETE FROM honor_files
            WHERE id IN (${filePh})
-             AND NOT EXISTS (SELECT 1 FROM honor_evidences he WHERE he.file_id = honor_submission_files.id)
-             AND NOT EXISTS (SELECT 1 FROM honor_profiles hp WHERE hp.portrait_file_id = honor_submission_files.id)`,
+             AND NOT EXISTS (SELECT 1 FROM honor_evidences he WHERE he.file_id = honor_files.id)
+             AND NOT EXISTS (SELECT 1 FROM honor_profiles hp WHERE hp.portrait_file_id = honor_files.id)
+             AND NOT EXISTS (SELECT 1 FROM honor_templates ht WHERE ht.background_file_id = honor_files.id)`,
           fileIds,
         );
 

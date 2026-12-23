@@ -115,7 +115,7 @@ Dừng mọi ghi vào database test trong lúc diễn tập để các checksum 
 
 **Bản sao lưu chứa họ tên, MSSV, ảnh chân dung và ảnh minh chứng của sinh viên** — lưu nơi hạn chế quyền truy cập, và **chép ra một máy / nơi khác** (sao lưu cùng ổ đĩa không cứu được khi hỏng ổ). Ảnh minh chứng được lưu dạng BLOB trong MySQL nên nằm trong bản dump; ảnh chân dung hồ sơ được giữ lại theo chính sách hiện tại. **Nên định kỳ thử khôi phục** (ví dụ mỗi quý) vì bản sao lưu chưa từng khôi phục thì chưa chắc dùng được.
 
-Chứng nhận đã phát hành cũng được lưu dạng BLOB trong `honor_publication_files`, cùng lịch sử tại `honor_publications`; các bản này nằm trong dump MySQL và cần được bảo vệ như dữ liệu cá nhân. Chính sách tự xóa ảnh minh chứng sau 24 tháng **không áp dụng** cho file chứng nhận. Hiện không có tác vụ tự xóa chứng nhận; cần lập chính sách lưu trữ riêng trước khi triển khai nếu muốn giới hạn thời gian giữ.
+Chứng nhận đã phát hành cũng được lưu dạng BLOB trong `honor_publication_artifacts`, cùng lịch sử tại `honor_publications`; các bản này nằm trong dump MySQL và cần được bảo vệ như dữ liệu cá nhân. Chính sách tự xóa ảnh minh chứng sau 24 tháng **không áp dụng** cho file chứng nhận. Hiện không có tác vụ tự xóa chứng nhận; cần lập chính sách lưu trữ riêng trước khi triển khai nếu muốn giới hạn thời gian giữ.
 
 ### Quy trình migration và phục hồi an toàn
 
@@ -133,7 +133,7 @@ Migration `1795000000000-add-honor-publication-files` bổ sung bảng lưu file
 
 - `data_retention_months` (Cấu hình, mặc định 6): sau số tháng này, backend **tự xóa** tọa độ, khoảng cách, địa chỉ IP và thông tin trình duyệt của từng lượt điểm danh (chạy mỗi ngày, lần đầu sau khi khởi động 5 phút). MSSV, họ tên, giờ điểm danh và kết quả duyệt được **giữ** vì còn dùng cho điểm rèn luyện và tra cứu. Cờ gắn trên lượt (ví dụ "ngoài vùng GPS") vẫn còn, nhưng không còn tọa độ gốc để kiểm lại.
 - `honor_evidence_retention_months` (Cấu hình, mặc định 24): backend tự xóa ảnh minh chứng tuyên dương quá hạn mỗi ngày. Chỉ xóa tệp không còn được dùng làm minh chứng hay ảnh chân dung; hồ sơ tuyên dương và ảnh chân dung không bị chính sách này xóa.
-- Chứng nhận đã phát hành được lưu riêng trong `honor_publication_files`; không bị job dọn minh chứng tác động và hiện không có retention tự động.
+- Chứng nhận đã phát hành được lưu riêng trong `honor_publication_artifacts`; không bị job dọn minh chứng tác động và hiện không có retention tự động.
 - Upload dùng memory storage; giới hạn đồng thời theo process và ước lượng RAM/CPU nằm ở mục 2. Bằng chứng đo tải peak với file lớn vẫn cần thực hiện trên staging. Nếu cần throughput cao, đánh giá lưu tạm an toàn/object storage và xử lý có quota trước khi tăng slot.
 - Ảnh minh chứng và ảnh chân dung là dữ liệu cá nhân, được lưu trong MySQL và có trong bản sao lưu; giới hạn quyền truy cập các bản sao lưu tương ứng.
 - Mọi thao tác nhạy cảm đều có nhật ký (Đoàn trường xem ở mục Nhật ký). Nhật ký không chứa mật khẩu hay khóa.

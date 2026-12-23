@@ -21,6 +21,7 @@ import { UnitsModule } from './units/units.module';
 import { UsersModule } from './users/users.module';
 import { RetentionModule } from './retention/retention.module';
 import { HonorTemplatesModule } from './honor-templates/honor-templates.module';
+import { HonorPublicationsModule } from './honor-publications/honor-publications.module';
 import { HonorsModule } from './honors/honors.module';
 import { RedisStateModule } from './common/redis-state.module';
 import { RedisStateStore } from './common/redis-state.store';
@@ -55,6 +56,7 @@ import { RedisThrottlerStorage } from './common/redis-throttler.storage';
     ReportsModule,
     DashboardModule,
     HonorTemplatesModule,
+    HonorPublicationsModule,
     HonorsModule,
   ],
   controllers: [HealthController],

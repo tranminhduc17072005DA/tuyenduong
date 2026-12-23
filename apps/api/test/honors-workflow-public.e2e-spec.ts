@@ -193,7 +193,7 @@ describe('Tuyen duong & Cong sinh vien Public - Schema M1 (CN 2.2, 2.3)', () => 
 
     // Kiem tra logical_path theo MSSV/nam-hoc/danh-hieu/tc-order
     const [fileRow] = await ds.query(
-      'SELECT f.logical_path FROM honor_evidences e JOIN honor_submission_files f ON f.id = e.file_id WHERE e.id = ?',
+      'SELECT f.logical_path FROM honor_evidences e JOIN honor_files f ON f.id = e.file_id WHERE e.id = ?',
       [ev1Id],
     );
     expect(fileRow.logical_path).toContain(`${mssv}/2026-2027/SV5T/tc-1/`);

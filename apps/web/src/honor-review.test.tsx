@@ -410,7 +410,7 @@ describe('Quan tri xet duyet ho so tuyen duong - Schema M1 (CN 2.2 & 2.3)', () =
       templateId: 'template-1',
       templateName: 'Giấy chứng nhận A4',
       format: 'PDF',
-      batchCount: 1,
+      studentCount: 1,
       sizeBytes: 1200,
       mimeType: 'application/pdf',
       sha256: 'a'.repeat(64),

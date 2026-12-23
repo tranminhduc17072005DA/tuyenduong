@@ -3,16 +3,15 @@ import { forwardRef, Module } from '@nestjs/common';
 import { ActivitiesModule } from '../activities/activities.module';
 import { PublicModule } from '../public/public.module';
 import { HonorAccessService } from './honor-access.service';
-import { HonorCertificateRenderer } from './honor-certificate-renderer';
+import { HonorPublicationsModule } from '../honor-publications/honor-publications.module';
 import { HonorFilesService } from './honor-files.service';
 import { HonorsAdminController } from './honors-admin.controller';
-import { HonorPublicationsService } from './honor-publications.service';
 import { HonorsService } from './honors.service';
 
 @Module({
-  imports: [ActivitiesModule, forwardRef(() => PublicModule)],
+  imports: [ActivitiesModule, HonorPublicationsModule, forwardRef(() => PublicModule)],
   controllers: [HonorsAdminController],
-  providers: [HonorAccessService, HonorCertificateRenderer, HonorFilesService, HonorPublicationsService, HonorsService],
-  exports: [HonorAccessService, HonorFilesService, HonorPublicationsService, HonorsService],
+  providers: [HonorAccessService, HonorFilesService, HonorsService],
+  exports: [HonorAccessService, HonorFilesService, HonorsService],
 })
 export class HonorsModule {}

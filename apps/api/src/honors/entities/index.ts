@@ -1,4 +1,4 @@
-export { HonorFile } from './honor-file.entity';
+export { HonorFile } from '../../honor-templates/honor-file.entity';
 export { HonorProfile } from './honor-profile.entity';
 export { HonorTitle, HonorCriterion } from './honor-title.entity';
 export {
@@ -10,6 +10,4 @@ export {
   HONOR_CRITERION_STATUSES,
 } from './honor-application.entity';
 export type { HonorApplicationStatus, HonorCriterionStatus } from './honor-application.entity';
-export { HonorPublication } from './honor-publication.entity';
-export type { HonorTemplateKind, HonorPublicationFormat } from './honor-publication.entity';
-export { HonorPublicationFile } from './honor-publication-file.entity';
+export { HonorPublication } from '../../honor-publications/honor-publication.entity';
